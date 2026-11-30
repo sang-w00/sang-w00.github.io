@@ -9,10 +9,10 @@
   <link rel="icon" media="(prefers-color-scheme:dark)" href="./assets/img/favicon-dark.png" type="image/png">
   <link rel="icon" media="(prefers-color-scheme:light)" href="./assets/img/favicon.png" type="image/png">
   <script src="./assets/js/favicon-switcher.js"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.8.6/css/academicons.min.css" integrity="sha256-uFVgMKfistnJAfoCUQigIl+JfUaP47GrRKjf6CTPVmw=" crossorigin="anonymous">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.11.2/css/all.min.css" integrity="sha256-+N4/V/SbAFiW1MPBCXnfnP9QSN3+Keu+NlB+0ev/YKQ=" crossorigin="anonymous">
-  <link rel="stylesheet" href="./assets/css/style.css">
-  <link rel="stylesheet" href="./assets/css/publications.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&amp;family=Spectral:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/profile.css">
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-XBRVBH5MFF"></script>
   <script>
@@ -23,80 +23,116 @@
   </script>
 </head>
 <body>
-  <div class="wrapper">
-    <header>
-      <span class="image avatar"><img src="./assets/img/SangwooYoun.jpeg" alt="Sangwoo Youn"></span>
-      <h1>Sangwoo Youn</h1>
-      <div>B.S. Candidate</div>
-      <div>KAIST School of Computing</div>
-      <a href="mailto:andy2884@kaist.ac.kr">andy2884@kaist.ac.kr</a>
-      <p class="profile-cv"><a href="./assets/CV_Sangwoo_Youn%20public.pdf">Curriculum vitae (PDF)</a></p>
-      <div class="social-icons">
-        <a href="https://scholar.google.com/citations?user=rzQlS4oAAAAJ" aria-label="Google Scholar"><i class="ai ai-google-scholar" aria-hidden="true"></i></a>
-        <a href="https://github.com/sang-w00" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
-        <a href="https://www.linkedin.com/in/sangwoo-youn-67389a25a/" aria-label="LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
-        <a href="https://x.com/sang_w0_0" aria-label="X"><i class="fab fa-twitter" aria-hidden="true"></i></a>
+  <a class="skip" href="#about-me">Skip to content</a>
+  <div class="page">
+    <header class="profile">
+      <img class="portrait" src="./assets/img/profile-web.jpg" width="560" height="720" alt="Sangwoo Youn">
+      <div class="identity">
+        <h1>Sangwoo Youn</h1>
+        <p>B.S. Candidate<br>KAIST School of Computing</p>
+        <a class="email" href="mailto:andy2884@kaist.ac.kr">andy2884@kaist.ac.kr</a>
+      </div>
+      <div class="profile-links">
+        <a class="cv" href="./assets/CV_Sangwoo_Youn%20public.pdf">Curriculum vitae <span>PDF</span></a>
+        <div class="social">
+          <a href="https://scholar.google.com/citations?user=rzQlS4oAAAAJ">Google Scholar</a>
+          <a href="https://github.com/sang-w00">GitHub</a>
+          <a href="https://www.linkedin.com/in/sangwoo-youn-67389a25a/">LinkedIn</a>
+          <a href="https://x.com/sang_w0_0">X</a>
+        </div>
       </div>
     </header>
-    <section aria-label="Academic profile">
-      <h2 id="about-me">About Me</h2>
-      <p>I’m an undergraduate in the School of Computing at KAIST. I study embodied AI and robot learning. I’m interested in how a robot decides where to look next, what to remember about a scene, and how to use that memory to navigate or manipulate objects.</p>
-      <p>At the <a href="https://visualai.kaist.ac.kr">KAIST Visual AI Group</a>, I work with <a href="https://mhsung.github.io/">Prof. Minhyuk Sung</a>. My current project turns real scans into simulations at different levels of detail. I use a YAM robot arm to test which details matter when a learned policy moves from simulation to the real world.</p>
-
-      <h2 id="news">News</h2>
-      <ul>
-        <li><strong>2026</strong> &middot; Our active view selection paper was included in the Reinforcement Learning from World Feedback (RLxF) Workshop at ICML.</li>
-        <li><strong>Jan–Jun 2026</strong> &middot; Joined the VIS and VLAA labs during my exchange at UC Santa Cruz.</li>
-        <li><strong>Jun 2025</strong> &middot; Joined the KAIST Visual AI Group as a research intern.</li>
-        <li><strong>May 2025</strong> &middot; IN2OUT was accepted to ICIP 2025.</li>
-        <li><strong>Nov 2023</strong> &middot; Received the Grand Prize for Outstanding Research at the SK Telecom AI Fellowship.</li>
-      </ul>
-
-      <h2 id="publications">Publications</h2>
-      <div class="publications">
+    <main>
+      <nav class="sections" aria-label="On this page">
+        <a href="#about-me">About Me</a>
+        <a href="#news">News</a>
+        <a href="#publications">Publications</a>
+      </nav>
+      <section aria-labelledby="about-me">
+        <h2 id="about-me">About Me</h2>
+        <p>I’m an undergraduate in the School of Computing at KAIST. I study embodied AI and robot learning. I’m interested in how a robot decides where to look next, what to remember about a scene, and how to use that memory to navigate or manipulate objects.</p>
+        <p>At the <a href="https://visualai.kaist.ac.kr">KAIST Visual AI Group</a>, I work with <a href="https://mhsung.github.io/">Prof. Minhyuk Sung</a>. My current project turns real scans into simulations at different levels of detail. I use a YAM robot arm to test which details matter when a learned policy moves from simulation to the real world.</p>
+      </section>
+      <section aria-labelledby="news">
+        <h2 id="news">News</h2>
+        <ul class="news-list">
+          <li><span class="date">2026</span><span>Our active view selection paper was included in the Reinforcement Learning from World Feedback (RLxF) Workshop at ICML.</span></li>
+          <li><span class="date">Jan–Jun 2026</span><span>Joined the VIS and VLAA labs during my exchange at UC Santa Cruz.</span></li>
+          <li><span class="date">Jun 2025</span><span>Joined the KAIST Visual AI Group as a research intern.</span></li>
+          <li><span class="date">May 2025</span><span>IN2OUT was accepted to ICIP 2025.</span></li>
+          <li><span class="date">Nov 2023</span><span>Received the Grand Prize for Outstanding Research at the SK Telecom AI Fellowship.</span></li>
+        </ul>
+      </section>
+      <section aria-labelledby="publications">
+        <h2 id="publications">Publications</h2>
         <ol class="bibliography">
           <li class="paper">
-            <img class="paper-figure" src="./assets/img/vgavs.png" alt="Illustration of active view selection">
+            <img loading="lazy" class="paper-figure" src="./assets/img/vgavs-thumb.png" alt="Illustration of active view selection">
             <div>
-              <div class="title">Toward Ambulatory Vision: Learning Visually-Grounded Active View Selection</div>
-              <div class="author"><a href="https://63days.github.io/">Juil Koo</a>*, <a href="https://choidaedae.github.io/">Daehyeon Choi</a>*, <strong>Sangwoo Youn</strong>*, <a href="https://phillipinseoul.github.io/">Phillip Y. Lee</a>, <a href="https://mhsung.github.io/">Minhyuk Sung</a> (* equal contribution)</div>
-              <div class="periodical">Preprint<br>RLxF Workshop at ICML 2026.</div>
-              <div class="links"><a href="https://active-view-selection.github.io">Project</a> · <a href="https://arxiv.org/abs/2512.13250">arXiv</a> · <a href="./assets/VG-AVS_arxiv.pdf">PDF</a></div>
+              <h3>Toward Ambulatory Vision: Learning Visually-Grounded Active View Selection</h3>
+              <div class="author"><a href="https://63days.github.io/">Juil Koo</a>*, <a href="https://choidaedae.github.io/">Daehyeon Choi</a>*, <strong>Sangwoo Youn</strong>*, <a href="https://phillipinseoul.github.io/">Phillip Y. Lee</a>, <a href="https://mhsung.github.io/">Minhyuk Sung</a> <span class="equal">(* equal contribution)</span></div>
+              <div class="periodical">Preprint <span aria-hidden="true">·</span> RLxF Workshop at ICML 2026.</div>
+              <div class="links"><a href="https://active-view-selection.github.io">Project</a> <a href="https://arxiv.org/abs/2512.13250">arXiv</a> <a href="./assets/VG-AVS_arxiv.pdf">PDF</a></div>
             </div>
           </li>
           <li class="paper">
-            <img class="paper-figure" src="./assets/img/dr-sam3.jpg" alt="Dr. SAM3 organ segmentations on medical volumes">
+            <img loading="lazy" class="paper-figure" src="./assets/img/dr-sam3.jpg" alt="Dr. SAM3 organ segmentations on medical volumes">
             <div>
-              <div class="title">Dr. SAM3: Towards Generalizable Text-Prompted 3D Medical Segmentation</div>
+              <h3>Dr. SAM3: Towards Generalizable Text-Prompted 3D Medical Segmentation</h3>
               <div class="author"><strong>Sangwoo Youn</strong>, Xiaoke Huang, Joonhyuk Seo, Fei Xia, Alvaro A. Cardenas, Yuyin Zhou</div>
               <div class="periodical">Preprint</div>
               <div class="links"><a href="https://ucsc-vlaa.github.io/Dr.SAM3/">Project</a></div>
             </div>
           </li>
           <li class="paper">
-            <a href="https://resque-streaming-kv.github.io/"><img class="paper-figure" src="./assets/img/resque.png" alt="ReSQue method overview — visit the project page"></a>
+            <a href="https://resque-streaming-kv.github.io/"><img loading="lazy" class="paper-figure" src="./assets/img/resque-method.png" alt="ReSQue project: offline query fitting and streaming reuse"></a>
             <div>
-              <div class="title">ReSQue: Representative Surrogate Query for Streaming Video KV Cache Compression</div>
+              <h3>ReSQue: Representative Surrogate Query for Streaming Video KV Cache Compression</h3>
               <div class="author">Daehyeon Choi, <strong>Sangwoo Youn</strong>, Chanho Park, Jaihoon Kim, Phillip Y. Lee, Byung-Kwan Lee, Minhyuk Sung</div>
               <div class="periodical">Preprint</div>
               <div class="links"><a href="https://resque-streaming-kv.github.io/">Project</a></div>
             </div>
           </li>
           <li class="paper">
-            <img class="paper-figure" src="./assets/img/in2out.png" alt="Examples of video outpainting with IN2OUT">
+            <img loading="lazy" class="paper-figure" src="./assets/img/in2out.png" alt="Examples of video outpainting with IN2OUT">
             <div>
-              <div class="title">IN2OUT: Fine-Tuning Video Inpainting Model for Video Outpainting Using Hierarchical Discriminator</div>
+              <h3>IN2OUT: Fine-Tuning Video Inpainting Model for Video Outpainting Using Hierarchical Discriminator</h3>
               <div class="author"><strong>Sangwoo Youn</strong>, <a href="https://haewonc.github.io">Minji Lee</a>, Nokap Tony Park, Yeonggyoo Jeon, Taeyoung Na</div>
               <div class="periodical">IEEE International Conference on Image Processing (ICIP), 2025.</div>
-              <div class="links"><a href="https://arxiv.org/abs/2508.00418">arXiv</a> · <a href="./assets/IN2OUT_arxiv.pdf">PDF</a></div>
+              <div class="links"><a href="https://arxiv.org/abs/2508.00418">arXiv</a> <a href="./assets/IN2OUT_arxiv.pdf">PDF</a></div>
             </div>
           </li>
         </ol>
-      </div>
+      </section>
 
-      <p><small>Powered by Jekyll and the <a href="https://github.com/yaoyao-liu/minimal-light">Minimal Light</a> theme.</small></p>
-    </section>
+      <footer>Built with Jekyll · Based on <a href="https://github.com/yaoyao-liu/minimal-light">Minimal Light</a></footer>
+    </main>
   </div>
-  <script src="./assets/js/scale.fix.js"></script>
+  <script>
+    const navigation = document.querySelector('.sections');
+    const sectionLinks = Array.from(navigation.querySelectorAll('a'), link => ({
+      link,
+      heading: document.querySelector(link.hash)
+    }));
+
+    function markCurrentSection() {
+      const boundary = navigation.getBoundingClientRect().bottom + 30;
+      let current = sectionLinks[0];
+      for (const item of sectionLinks) {
+        if (item.heading.getBoundingClientRect().top <= boundary) current = item;
+      }
+      for (const item of sectionLinks) {
+        if (item === current) item.link.setAttribute('aria-current', 'location');
+        else item.link.removeAttribute('aria-current');
+      }
+    }
+
+    markCurrentSection();
+    window.addEventListener('scroll', markCurrentSection, { passive: true });
+    window.addEventListener('hashchange', markCurrentSection);
+    window.addEventListener('resize', markCurrentSection);
+    window.addEventListener('pageshow', markCurrentSection);
+    document.fonts.ready.then(markCurrentSection);
+  </script>
 </body>
 </html>
