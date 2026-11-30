@@ -84,3 +84,29 @@ blockquote { background: var(--global-bg-color); border-left: 2px solid var(--gl
     background-color: white;
     padding: 1px;
 }
+
+.profile-cv { margin: 0.75rem 0 0.25rem; }
+header .social-icons a { margin-right: 0; }
+
+#publications + .publications { margin-top: 0; }
+
+.publications ol.bibliography .paper {
+  display: grid;
+  grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 1.25rem;
+  min-height: 0;
+  margin: 0 0 1.5rem;
+}
+.paper-figure { width: 100%; height: auto; }
+.paper-text { grid-column: 2; }
+.paper .periodical { font-style: italic; }
+.paper .links { margin-top: 0.25rem; }
+.experience dt { font-weight: bold; }
+.experience dd { margin: 0.25rem 0 1rem; }
+
+@media screen and (max-width: 600px) {
+  .publications ol.bibliography .paper { grid-template-columns: 1fr; gap: 0.5rem; }
+  .paper-text { grid-column: 1; }
+  .paper-figure { width: 12rem; }
+}
