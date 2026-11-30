@@ -7,10 +7,12 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 async function startScene() {
   let touched = false;
   scene.addEventListener('pointerdown', () => { touched = true; }, { once: true });
-  const [{ default: loadMujoco }, physics, { WorldView }] = await Promise.all([
+  const [{ default: loadMujoco }, physics, { WorldView }, { placement }, { createGreeting }] = await Promise.all([
     import(project + 'vendor/mujoco/mujoco.js'),
     import(project + 'demo/js/world.js'),
-    import(project + 'demo/js/view.js')
+    import(project + 'demo/js/view.js'),
+    import('./g1-wall.js'),
+    import('./g1-greeting.js?v=signature')
   ]);
   const progress = new physics.Progress();
   const [engine, room, robot] = await Promise.all([
@@ -19,18 +21,27 @@ async function startScene() {
     physics.loadRobotPackage(project + 'assets/g1/', progress)
   ]);
 
-  // Face the visitor from the open aisle between the kitchen and the living room.
-  room.meta.spawn = { pos: [-0.63, -0.13], yaw: -0.68 };
+  room.meta.spawn = placement.spawn;
   const world = new physics.SimWorld(engine, room, robot);
   const view = new WorldView(canvas, world, { camMode: 'follow', maxDpr: 1.25, noRobotDrag: true });
   await view.init();
 
-  function frameRobot() {
-    view.setMode('follow');
-    view.camera.position.set(1.02, 1.20, 1.40);
+  function frameGreeting() {
+    view.mode = 'free';
+    view.camera.position.fromArray(placement.camera);
+    view.controls.target.fromArray(placement.target);
     view.controls.update();
   }
-  frameRobot();
+  function followRobot() {
+    if (view.mode === 'follow') return;
+    const position = view.camera.position.clone();
+    view.setMode('follow');
+    view.camera.position.copy(position);
+    view.controls.update();
+  }
+  frameGreeting();
+  const greeting = createGreeting(view, world);
+  greeting.restart(!touched && !reducedMotion.matches);
 
   const keys = new Set();
   const keyMap = new Map([
@@ -41,12 +52,10 @@ async function startScene() {
   let stickPointer = null;
   let stickX = 0;
   let stickY = 0;
-  let cancelGreeting;
 
   function takeControl() {
     touched = true;
-    cancelGreeting?.();
-    cancelGreeting = undefined;
+    greeting.stop();
   }
   function drive() {
     const directions = new Set(Array.from(keys, key => keyMap.get(key)));
@@ -54,6 +63,7 @@ async function startScene() {
     const turn = Number(directions.has('l')) - Number(directions.has('r')) - stickX;
     const speed = Math.min(1, Math.max(-1, forward)) * (forward < 0 ? 0.45 : 0.7);
     const yawRate = Math.min(1, Math.max(-1, turn)) * 0.9;
+    if (speed || yawRate) followRobot();
     world.setCommand(speed, 0, yawRate);
   }
   function releaseStick() {
@@ -75,13 +85,15 @@ async function startScene() {
     takeControl();
     stopDriving();
     world.resetScene();
-    frameRobot();
+    frameGreeting();
+    greeting.restart(!reducedMotion.matches);
   }
 
   canvas.addEventListener('pointerdown', () => {
     takeControl();
     canvas.focus({ preventScroll: true });
   });
+  canvas.addEventListener('wheel', takeControl, { passive: true });
   canvas.addEventListener('keydown', event => {
     if (event.altKey || event.metaKey || event.ctrlKey) return;
     if (event.code === 'KeyR') {
@@ -141,6 +153,7 @@ async function startScene() {
     previousTime = now;
     world.advance(elapsed, 12);
     view.sync();
+    greeting.update(elapsed);
     view.render();
     frameId = requestAnimationFrame(tick);
 
@@ -148,13 +161,6 @@ async function startScene() {
       firstFrame = false;
       scene.dataset.state = 'ready';
       status.textContent = '';
-      if (!reducedMotion.matches && !touched) {
-        import('./g1-greeting.js').then(({ greet }) => {
-          if (!touched && inView && !document.hidden && !reducedMotion.matches) {
-            cancelGreeting = greet(world);
-          }
-        }).catch(error => console.warn('G1 greeting unavailable:', error));
-      }
     }
   }
   function updateLoop() {
@@ -164,8 +170,6 @@ async function startScene() {
       cancelAnimationFrame(frameId);
       frameId = 0;
       previousTime = undefined;
-      cancelGreeting?.();
-      cancelGreeting = undefined;
       stopDriving();
     }
   }
@@ -175,7 +179,7 @@ async function startScene() {
   }).observe(scene.querySelector('.scene-stage'));
   document.addEventListener('visibilitychange', updateLoop);
   reducedMotion.addEventListener('change', () => {
-    if (reducedMotion.matches) takeControl();
+    if (reducedMotion.matches) greeting.stop();
   });
 }
 
