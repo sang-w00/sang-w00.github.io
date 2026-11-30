@@ -1,69 +1,187 @@
-(() => {
-  const scene = document.querySelector('.scene');
-  const preview = scene.querySelector('.scene-preview');
-  const film = scene.querySelector('.scene-film');
-  const motion = scene.querySelector('.scene-motion');
-  const launch = scene.querySelector('.scene-launch');
-  const live = scene.querySelector('.scene-live');
-  const frameHost = scene.querySelector('.scene-frame');
-  const close = scene.querySelector('.scene-close');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let wantsMotion = !reducedMotion.matches && !navigator.connection?.saveData;
-  let inView = false;
+const scene = document.querySelector('.scene');
+const canvas = scene.querySelector('#scene-canvas');
+const status = scene.querySelector('.scene-status');
+const project = 'https://scannet-sim.github.io/';
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-  function syncPlayback() {
-    if (!inView || document.hidden || preview.hidden || !wantsMotion) {
-      film.pause();
+async function startScene() {
+  let touched = false;
+  scene.addEventListener('pointerdown', () => { touched = true; }, { once: true });
+  const [{ default: loadMujoco }, physics, { WorldView }] = await Promise.all([
+    import(project + 'vendor/mujoco/mujoco.js'),
+    import(project + 'demo/js/world.js'),
+    import(project + 'demo/js/view.js')
+  ]);
+  const progress = new physics.Progress();
+  const [engine, room, robot] = await Promise.all([
+    loadMujoco({ locateFile: name => project + 'vendor/mujoco/' + name }),
+    physics.loadScenePackage(project + 'assets/scenes/living_ours/', progress),
+    physics.loadRobotPackage(project + 'assets/g1/', progress)
+  ]);
+
+  // Face the visitor from the open aisle between the kitchen and the living room.
+  room.meta.spawn = { pos: [-0.63, -0.13], yaw: -0.68 };
+  const world = new physics.SimWorld(engine, room, robot);
+  const view = new WorldView(canvas, world, { camMode: 'follow', maxDpr: 1.25, noRobotDrag: true });
+  await view.init();
+
+  function frameRobot() {
+    view.setMode('follow');
+    view.camera.position.set(1.02, 1.20, 1.40);
+    view.controls.update();
+  }
+  frameRobot();
+
+  const keys = new Set();
+  const keyMap = new Map([
+    ['KeyW', 'f'], ['ArrowUp', 'f'], ['KeyS', 'b'], ['ArrowDown', 'b'],
+    ['KeyA', 'l'], ['ArrowLeft', 'l'], ['KeyD', 'r'], ['ArrowRight', 'r']
+  ]);
+  const stick = scene.querySelector('.scene-stick');
+  let stickPointer = null;
+  let stickX = 0;
+  let stickY = 0;
+  let cancelGreeting;
+
+  function takeControl() {
+    touched = true;
+    cancelGreeting?.();
+    cancelGreeting = undefined;
+  }
+  function drive() {
+    const directions = new Set(Array.from(keys, key => keyMap.get(key)));
+    const forward = Number(directions.has('f')) - Number(directions.has('b')) - stickY;
+    const turn = Number(directions.has('l')) - Number(directions.has('r')) - stickX;
+    const speed = Math.min(1, Math.max(-1, forward)) * (forward < 0 ? 0.45 : 0.7);
+    const yawRate = Math.min(1, Math.max(-1, turn)) * 0.9;
+    world.setCommand(speed, 0, yawRate);
+  }
+  function releaseStick() {
+    if (stickPointer !== null && stick.hasPointerCapture(stickPointer)) {
+      stick.releasePointerCapture(stickPointer);
+    }
+    stickPointer = null;
+    stickX = 0;
+    stickY = 0;
+    stick.style.removeProperty('--stick-x');
+    stick.style.removeProperty('--stick-y');
+    drive();
+  }
+  function stopDriving() {
+    keys.clear();
+    releaseStick();
+  }
+  function reset() {
+    takeControl();
+    stopDriving();
+    world.resetScene();
+    frameRobot();
+  }
+
+  canvas.addEventListener('pointerdown', () => {
+    takeControl();
+    canvas.focus({ preventScroll: true });
+  });
+  canvas.addEventListener('keydown', event => {
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+    if (event.code === 'KeyR') {
+      if (!event.repeat) reset();
       return;
     }
-    if (!film.hasAttribute('src')) film.src = film.dataset.src;
-    film.play().catch(() => {
-      // Autoplay can be blocked. The play button also works with a user gesture.
+    if (!keyMap.has(event.code)) return;
+    event.preventDefault();
+    takeControl();
+    keys.add(event.code);
+    drive();
+  });
+  canvas.addEventListener('keyup', event => {
+    if (keys.delete(event.code)) {
+      event.preventDefault();
+      drive();
+    }
+  });
+  canvas.addEventListener('blur', stopDriving);
+  window.addEventListener('blur', stopDriving);
+  scene.querySelector('.scene-reset')?.addEventListener('click', reset);
+  function steer(event) {
+    if (event.pointerId !== stickPointer) return;
+    const bounds = stick.getBoundingClientRect();
+    const radius = (bounds.width - stick.firstElementChild.offsetWidth) / 2;
+    const dx = event.clientX - bounds.x - bounds.width / 2;
+    const dy = event.clientY - bounds.y - bounds.height / 2;
+    const scale = Math.max(1, radius, Math.hypot(dx, dy));
+    stickX = dx / scale;
+    stickY = dy / scale;
+    stick.style.setProperty('--stick-x', stickX * radius + 'px');
+    stick.style.setProperty('--stick-y', stickY * radius + 'px');
+    drive();
+  }
+  stick.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || stickPointer !== null) return;
+    event.preventDefault();
+    takeControl();
+    stickPointer = event.pointerId;
+    stick.setPointerCapture(stickPointer);
+    steer(event);
+  });
+  stick.addEventListener('pointermove', steer);
+  for (const eventName of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    stick.addEventListener(eventName, event => {
+      if (event.pointerId === stickPointer) releaseStick();
     });
   }
 
-  function updateMotionButton() {
-    motion.setAttribute('aria-label', film.paused ? 'Play preview' : 'Pause preview');
-    motion.classList.toggle('playing', !film.paused);
-  }
+  let inView = false;
+  let frameId = 0;
+  let previousTime;
+  let firstFrame = true;
 
-  motion.hidden = false;
-  motion.addEventListener('click', () => {
-    wantsMotion = film.paused;
-    syncPlayback();
-  });
-  film.addEventListener('play', updateMotionButton);
-  film.addEventListener('pause', updateMotionButton);
-  film.addEventListener('error', () => { motion.hidden = true; });
-  reducedMotion.addEventListener('change', () => {
-    wantsMotion = !reducedMotion.matches;
-    syncPlayback();
-  });
-  document.addEventListener('visibilitychange', syncPlayback);
+  function tick(now) {
+    const elapsed = previousTime === undefined ? 0 : Math.min((now - previousTime) / 1000, 0.06);
+    previousTime = now;
+    world.advance(elapsed, 12);
+    view.sync();
+    view.render();
+    frameId = requestAnimationFrame(tick);
+
+    if (firstFrame) {
+      firstFrame = false;
+      scene.dataset.state = 'ready';
+      status.textContent = '';
+      if (!reducedMotion.matches && !touched) {
+        import('./g1-greeting.js').then(({ greet }) => {
+          if (!touched && inView && !document.hidden && !reducedMotion.matches) {
+            cancelGreeting = greet(world);
+          }
+        }).catch(error => console.warn('G1 greeting unavailable:', error));
+      }
+    }
+  }
+  function updateLoop() {
+    if (inView && !document.hidden) {
+      if (!frameId) frameId = requestAnimationFrame(tick);
+    } else {
+      cancelAnimationFrame(frameId);
+      frameId = 0;
+      previousTime = undefined;
+      cancelGreeting?.();
+      cancelGreeting = undefined;
+      stopDriving();
+    }
+  }
   new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
-    syncPlayback();
-  }).observe(scene);
-
-  launch.addEventListener('click', event => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
-    event.preventDefault();
-    film.pause();
-    preview.hidden = true;
-    live.hidden = false;
-    const frame = document.createElement('iframe');
-    frame.title = 'Drive a Unitree G1 in a reconstructed living room';
-    frame.src = launch.href;
-    frame.allowFullscreen = true;
-    frameHost.append(frame);
-    frame.focus({ preventScroll: true });
+    updateLoop();
+  }).observe(scene.querySelector('.scene-stage'));
+  document.addEventListener('visibilitychange', updateLoop);
+  reducedMotion.addEventListener('change', () => {
+    if (reducedMotion.matches) takeControl();
   });
+}
 
-  close.addEventListener('click', () => {
-    frameHost.replaceChildren();
-    live.hidden = true;
-    preview.hidden = false;
-    launch.focus({ preventScroll: true });
-    syncPlayback();
-  });
-})();
+scene.dataset.state = 'loading';
+startScene().catch(error => {
+  scene.dataset.state = 'error';
+  status.textContent = 'The live scene could not load.';
+  console.error('ScanNet-Sim:', error);
+});
