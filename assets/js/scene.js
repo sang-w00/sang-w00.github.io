@@ -7,12 +7,12 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 async function startScene() {
   let touched = false;
   scene.addEventListener('pointerdown', () => { touched = true; }, { once: true });
-  const [{ default: loadMujoco }, physics, { WorldView }, { placement }, { createGreeting }] = await Promise.all([
+  const [{ default: loadMujoco }, physics, { WorldView }, { home }, { createGreeting }] = await Promise.all([
     import(project + 'vendor/mujoco/mujoco.js'),
     import(project + 'demo/js/world.js'),
     import(project + 'demo/js/view.js'),
-    import('./g1-wall.js'),
-    import('./g1-greeting.js?v=signature')
+    import('./g1-route.js?v=488abbc6c3'),
+    import('./g1-greeting.js?v=b4a333b6b9')
   ]);
   const progress = new physics.Progress();
   const [engine, room, robot] = await Promise.all([
@@ -21,17 +21,11 @@ async function startScene() {
     physics.loadRobotPackage(project + 'assets/g1/', progress)
   ]);
 
-  room.meta.spawn = placement.spawn;
+  room.meta.spawn = home;
   const world = new physics.SimWorld(engine, room, robot);
   const view = new WorldView(canvas, world, { camMode: 'follow', maxDpr: 1.25, noRobotDrag: true });
   await view.init();
 
-  function frameGreeting() {
-    view.mode = 'free';
-    view.camera.position.fromArray(placement.camera);
-    view.controls.target.fromArray(placement.target);
-    view.controls.update();
-  }
   function followRobot() {
     if (view.mode === 'follow') return;
     const position = view.camera.position.clone();
@@ -39,7 +33,6 @@ async function startScene() {
     view.camera.position.copy(position);
     view.controls.update();
   }
-  frameGreeting();
   const greeting = createGreeting(view, world);
   greeting.restart(!touched && !reducedMotion.matches);
 
@@ -85,7 +78,6 @@ async function startScene() {
     takeControl();
     stopDriving();
     world.resetScene();
-    frameGreeting();
     greeting.restart(!reducedMotion.matches);
   }
 
@@ -151,9 +143,10 @@ async function startScene() {
   function tick(now) {
     const elapsed = previousTime === undefined ? 0 : Math.min((now - previousTime) / 1000, 0.06);
     previousTime = now;
+    const beforeStep = world.simTime;
     world.advance(elapsed, 12);
     view.sync();
-    greeting.update(elapsed);
+    greeting.update(world.simTime - beforeStep);
     view.render();
     frameId = requestAnimationFrame(tick);
 

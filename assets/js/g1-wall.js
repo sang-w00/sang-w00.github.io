@@ -1,12 +1,10 @@
 import * as THREE from 'https://scannet-sim.github.io/vendor/three/three.module.min.js';
 
-// MuJoCo spawn coordinates; camera and lettering use Three.js's Y-up frame.
+// Over the G1's right shoulder, aiming across the dining side of the kitchen partition.
+// Camera and lettering coordinates use Three.js's Y-up frame.
 export const placement = {
-  spawn: { pos: [1.51307, 0.05188], yaw: -2.865 },
-  camera: [0.63, 1.32, 0.90],
-  target: [1.30, 0.99, -0.24],
-  writingCamera: [0.72, 1.18, 0.41],
-  writingTarget: [1.28, 1.04, -0.27]
+  writingCamera: [-2.28, 1.42, -0.07],
+  writingTarget: [-1.74, 1.03, 0.17]
 };
 
 // Single-line handwritten glyphs. Each path is a continuous marker stroke.
@@ -55,11 +53,10 @@ function lettering() {
 
 export function createWall(view) {
   const { points, length } = lettering();
-  // Outward face of bay_partition_end_inst20, confirmed on static_structure_3.
-  const right = new THREE.Vector3(0.962, 0, -0.273).normalize();
+  // Dining-facing surface of kitchen_partition_inst34, measured on static_structure_2.
+  const right = new THREE.Vector3(-0.962, 0, 0.273).normalize();
   const normal = new THREE.Vector3(-right.z, 0, right.x);
-  const center = new THREE.Vector3(1.2789, 1.004, -0.4376)
-    .addScaledVector(right, -0.066).addScaledVector(normal, 0.0025);
+  const center = new THREE.Vector3(-1.7268, 1.035, 0.28545).addScaledVector(normal, 0.0025);
 
   const canvas = document.createElement('canvas');
   const scale = 8;

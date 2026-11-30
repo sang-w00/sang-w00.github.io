@@ -4,7 +4,6 @@ import * as THREE from 'https://scannet-sim.github.io/vendor/three/three.module.
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const identity = new THREE.Quaternion();
-const scale = V(1, 1, 1);
 
 // G1 pelvis frame, metres, Z up. Joint pivots are from g1_12dof.xml.
 // The wrist/hand STL is one piece starting 10 cm beyond the elbow.
@@ -63,6 +62,7 @@ export function createArm(view, world) {
   torso.matrixAutoUpdate = false;
   torso.visible = false;
   const originals = [];
+  let walkingHand, gesturingHand;
   const links = new Map([
     ['g1_right_shoulder_roll_link', upper],
     ['g1_right_shoulder_yaw_link', upper],
@@ -81,24 +81,33 @@ export function createArm(view, world) {
     copy.name = name;
     part.add(copy);
     originals.push(mesh);
+    if (name === 'g1_right_wrist_roll_rubber_hand') {
+      walkingHand = mesh;
+      gesturingHand = copy;
+    }
   }
   if (originals.length !== links.size) throw new Error('Unitree right-arm visual links are missing');
   const marker = createMarker();
-  lower.add(marker);
+  // Both hand meshes use the same STL frame. Express the grip in that frame
+  // once, so the same marker follows either hand even while the pelvis moves.
+  gesturingHand.updateMatrix();
+  marker.applyMatrix4(gesturingHand.matrix.clone().invert());
+  walkingHand.add(marker);
+  const inverseHandBind = new THREE.Matrix4().makeTranslation(elbow.x, elbow.y, elbow.z)
+    .multiply(gesturingHand.matrix).invert();
   view.root.add(torso);
 
   function trackPelvis() {
-    const q = world.v.qpos;
-    const i = world.robot.bq;
-    torso.matrix.compose(V(q[i], q[i + 1], q[i + 2]), new THREE.Quaternion(q[i + 4], q[i + 5], q[i + 6], q[i + 3]), scale);
+    // Use the hand pose that view.sync() just rendered, including during a step.
+    torso.matrix.multiplyMatrices(walkingHand.matrix, inverseHandBind);
     torso.matrixWorldNeedsUpdate = true;
     torso.updateWorldMatrix(true, false);
   }
 
-  function pose(upperRotation, lowerRotation, amount, withMarker) {
+  function pose(upperRotation, lowerRotation, amount) {
     torso.visible = true;
     for (const original of originals) original.visible = false;
-    marker.visible = withMarker;
+    if (marker.parent !== gesturingHand) gesturingHand.add(marker);
     const blend = THREE.MathUtils.clamp(amount, 0, 1);
     upper.quaternion.slerpQuaternions(identity, upperRotation, blend);
     lower.quaternion.slerpQuaternions(identity, lowerRotation, blend);
@@ -109,6 +118,7 @@ export function createArm(view, world) {
   function rest() {
     torso.visible = false;
     for (const original of originals) original.visible = true;
+    if (marker.parent !== walkingHand) walkingHand.add(marker);
   }
 
   return {
@@ -120,7 +130,7 @@ export function createArm(view, world) {
       return pose(
         new THREE.Quaternion().setFromUnitVectors(upperRest.clone().normalize(), elbowDirection.normalize()),
         orient(V(1, 0, 0), handDirection, V(0, 1, 0), V(1, 0, 0)),
-        amount, false
+        amount
       );
     },
 
@@ -144,13 +154,14 @@ export function createArm(view, world) {
       return pose(
         new THREE.Quaternion().setFromUnitVectors(upperRest.clone().normalize(), upperDir.normalize()),
         orient(lowerRest, lowerDir, penAxis, inward),
-        amount, true
+        amount
       );
     },
 
     rest,
     dispose() {
       rest();
+      marker.removeFromParent();
       view.root.remove(torso);
       const materials = new Set();
       for (const part of marker.children) {
